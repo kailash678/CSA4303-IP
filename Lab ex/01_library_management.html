@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+<style>
+:root{--primary:#2563eb;--ink:#172033;--muted:#64748b;--bg:#f4f7fb;--line:#e5eaf2}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1180px;margin:auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-weight:800;font-size:19px;color:var(--primary);cursor:pointer}.navlinks{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--primary);color:#fff;font-weight:700;cursor:pointer}
+button:hover,.btn:hover{filter:brightness(.92)}.outline{background:#fff;color:var(--primary);border:1px solid var(--primary)}.light{background:#eef2ff;color:var(--primary)}
+main{max-width:1180px;margin:28px auto;padding:0 22px}.hero{background:linear-gradient(120deg,var(--primary),#172554);border-radius:22px;padding:42px;color:#fff;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 12px}.hero p{line-height:1.6;color:#e7efff;max-width:620px}.hero-art{font-size:90px;text-align:center}
+.searchbox,.panel,.card,.authbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 24px #15284a0a}
+.searchbox{margin-top:20px}.searchrow{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin-top:12px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8e0eb;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 6px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 14px}.sectionhead h2{margin:0;font-size:23px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card h3{margin:8px 0}.muted{color:var(--muted);font-size:14px;line-height:1.5}.pill{display:inline-block;padding:6px 9px;border-radius:20px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:700}
+.card .price{font-size:20px;font-weight:800;color:var(--primary);margin:12px 0}.icon{font-size:30px}.features{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.feature{padding:10px 12px;background:#f1f5f9;border-radius:9px;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hidden{display:none!important}
+.modalback{position:fixed;inset:0;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.authbox{width:min(460px,100%);max-height:90vh;overflow:auto}.authhead{display:flex;justify-content:space-between;align-items:center}.close{background:#eef2f7;color:#334155;padding:7px 11px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{padding:12px;border-radius:10px;background:#eff6ff;color:#1d4ed8;font-size:13px;margin-top:12px}
+.dashboard{display:grid;grid-template-columns:230px 1fr;gap:18px}.side button{display:block;width:100%;text-align:left;margin:6px 0;background:#f1f5f9;color:#334155}.side button.active{background:var(--primary);color:white}
+.table{width:100%;border-collapse:collapse;margin-top:12px}.table th,.table td{padding:12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+footer{text-align:center;color:var(--muted);padding:35px 15px;font-size:13px}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.hero-art{display:none}.grid{grid-template-columns:repeat(2,1fr)}.searchrow{grid-template-columns:1fr 1fr}.dashboard{grid-template-columns:1fr}.side{display:flex;flex-wrap:wrap}.side button{width:auto}.two{grid-template-columns:1fr}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.nav{align-items:flex-start;flex-direction:column}.searchrow,.formgrid{grid-template-columns:1fr}.hero{padding:28px 22px}main{padding:0 14px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand" onclick="showPage('home')">✦ <span id="brandName"></span></div><div class="navlinks">
+<button class="outline" onclick="showModal('login')">Login</button><button class="outline" onclick="showModal('register')">Register</button><button onclick="showPage('dashboard')">My Dashboard</button>
+</div></div></header>
+<main id="home">
+<section class="hero"><div><p style="font-weight:bold;letter-spacing:2px">WELCOME TO OUR PLATFORM</p><h1 id="projectName"></h1><p id="tagline"></p><button onclick="showModal('register')">Get Started →</button> <button class="outline" onclick="showPage('dashboard')">Explore Dashboard</button></div><div class="hero-art" id="heroIcon">📚</div></section>
+<section class="searchbox"><b id="searchLabel"></b><div class="searchrow"><input id="searchInput" placeholder=""><input id="dateInput" type="date"><select id="category"><option value="">All categories / classes</option><option>Available</option><option>Premium</option><option>Standard</option></select><button onclick="searchItems()">Search</button></div><p class="muted">Demo search: sample records are shown below. Register or log in to explore the dashboard.</p></section>
+<div class="sectionhead"><h2 id="listingTitle">Featured options</h2><span class="muted" id="resultCount"></span></div><section class="grid" id="itemsGrid"></section>
+<section class="panel" style="margin-top:22px"><h2 id="extraTitle"></h2><p class="muted" id="extraDesc"></p><div class="features" id="featureChips"></div></section>
+</main>
+<main id="dashboard" class="hidden">
+<div class="sectionhead"><div><h2>Dashboard</h2><p class="muted" id="welcomeText">Welcome! Sign in to manage your account.</p></div><button class="outline" onclick="showPage('home')">← Home</button></div>
+<div class="dashboard"><aside class="panel side"><h3>Menu</h3><button class="active" onclick="dashTab('overview',this)">Overview</button><button onclick="dashTab('user',this)">User Services</button><button onclick="dashTab('admin',this)">Admin Panel</button><button onclick="showModal('login')">Login</button><button onclick="showModal('register')">Register</button><button onclick="logout()">Logout</button></aside>
+<section class="panel"><div id="dashContent"><h2>Welcome to your dashboard</h2><p class="muted">Choose a service from the menu. This is a front-end demonstration.</p><div class="two"><div class="card"><div class="icon">👤</div><h3>User Account</h3><p class="muted">Register, log in and manage your account.</p><button onclick="showModal('register')">Create Account</button></div><div class="card"><div class="icon">🛠️</div><h3>Administration</h3><p class="muted">Manage records and view sample reports.</p><button onclick="dashTab('admin')">Open Admin Panel</button></div></div></div></section></div>
+</main>
+<footer>© 2026 <span id="footerName"></span> · Academic website project · Front-end demo</footer>
+<div id="modal" class="modalback hidden" onclick="if(event.target===this)closeModal()"><div class="authbox"><div class="authhead"><h2 id="modalTitle">Login</h2><button class="close" onclick="closeModal()">✕</button></div><div id="modalBody"></div><p class="muted">Demo only: no real account, server or payment is connected.</p></div></div>
+<script>
+const DATA={"file": "01_library_management.html", "name": "Library Management System", "tag": "Find books, manage borrowing and access study materials.", "accent": "#2563eb", "user_features": ["Search Books", "My Borrow History", "Check Fine", "Study Materials", "My Profile"], "admin_features": ["Add Book", "Update / Delete Book", "Issue Book", "Return Book Status", "Manage Materials", "View Reports"], "search_label": "Search books", "search_placeholder": "Enter book title, author or ISBN", "items": [["The Alchemist", "Paulo Coelho", "Fiction", "Available"], ["Wings of Fire", "A. P. J. Abdul Kalam", "Biography", "Available"], ["Introduction to Algorithms", "Cormen et al.", "Computer Science", "Issued"], ["Clean Code", "Robert C. Martin", "Programming", "Available"]], "extra": "Library services", "extra_desc": "Browse books, check your borrowing history, view fines and download year-wise or semester-wise study materials."};
+let currentUser=JSON.parse(localStorage.getItem(DATA.file+'-user')||'null');
+const icons={'Library Management System':'📚','Online Hotel Room Booking System':'🏨','Online Bus Ticket Booking System':'🚌','Online Train Reservation System':'🚆','Online Flight Reservation System':'✈️'};
+document.documentElement.style.setProperty('--primary',DATA.accent);
+document.getElementById('brandName').textContent=DATA.name;
+document.getElementById('projectName').textContent=DATA.name;
+document.getElementById('tagline').textContent=DATA.tag;
+document.getElementById('heroIcon').textContent=icons[DATA.name]||'🌐';
+document.getElementById('searchLabel').textContent=DATA.search_label;
+document.getElementById('searchInput').placeholder=DATA.search_placeholder;
+document.getElementById('extraTitle').textContent=DATA.extra;
+document.getElementById('extraDesc').textContent=DATA.extra_desc;
+document.getElementById('footerName').textContent=DATA.name;
+function renderItems(list=DATA.items){
+ const grid=document.getElementById('itemsGrid');grid.innerHTML='';
+ list.forEach((it,i)=>{let card=document.createElement('article');card.className='card';card.innerHTML=`<div class="icon">${icons[DATA.name]||'🌐'}</div><span class="pill">${it[3]}</span><h3>${it[0]}</h3><p class="muted">${it[1]}</p><p class="muted">${it[2]}</p><button onclick="selectItem(${i})">View Details</button>`;grid.appendChild(card)});
+ document.getElementById('resultCount').textContent=list.length+' results';
+}
+function searchItems(){let q=document.getElementById('searchInput').value.toLowerCase();let filtered=DATA.items.filter(x=>x.join(' ').toLowerCase().includes(q));renderItems(filtered)}
+function selectItem(i){let it=DATA.items[i];alert('Selected: '+it.join(' | ')+'\\nThis sample website demonstrates the page flow. Connect a backend to save real transactions.')}
+function showPage(p){document.getElementById('home').classList.toggle('hidden',p!=='home');document.getElementById('dashboard').classList.toggle('hidden',p!=='dashboard');if(p==='dashboard')updateWelcome();window.scrollTo(0,0)}
+function showModal(type){let body=document.getElementById('modalBody');document.getElementById('modalTitle').textContent=type==='login'?'User Login':'Create an Account';
+body.innerHTML=type==='login'?`<form onsubmit="loginUser(event)"><label>Email address</label><input type="email" id="loginEmail" required placeholder="name@example.com"><label>Password</label><input type="password" id="loginPass" required placeholder="Enter password"><button style="width:100%;margin-top:16px">Login</button><p class="muted">New user? <a href="#" onclick="showModal('register')">Register here</a></p></form>`:
+`<form onsubmit="registerUser(event)"><label>Full name</label><input id="regName" required placeholder="Enter your name"><label>Email address</label><input id="regEmail" type="email" required placeholder="name@example.com"><label>Password</label><input id="regPass" type="password" minlength="4" required placeholder="Create password"><label>Phone number</label><input id="regPhone" required placeholder="Mobile number"><button style="width:100%;margin-top:16px">Register</button><p class="muted">Already registered? <a href="#" onclick="showModal('login')">Login</a></p></form>`;
+document.getElementById('modal').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+function registerUser(e){e.preventDefault();let user={name:document.getElementById('regName').value,email:document.getElementById('regEmail').value,phone:document.getElementById('regPhone').value};localStorage.setItem(DATA.file+'-user',JSON.stringify(user));currentUser=user;closeModal();showPage('dashboard');alert('Registration successful in this demo!')}
+function loginUser(e){e.preventDefault();let email=document.getElementById('loginEmail').value;let saved=JSON.parse(localStorage.getItem(DATA.file+'-user')||'null');currentUser=saved&&saved.email===email?saved:{name:'Demo User',email};localStorage.setItem(DATA.file+'-user',JSON.stringify(currentUser));closeModal();showPage('dashboard');alert('Login successful in demo mode!')}
+function logout(){currentUser=null;localStorage.removeItem(DATA.file+'-user');updateWelcome();alert('You have logged out.');showPage('home')}
+function updateWelcome(){document.getElementById('welcomeText').textContent=currentUser?'Welcome, '+currentUser.name+' ('+currentUser.email+')':'Welcome! Sign in to manage your account.'}
+function dashTab(tab,btn){document.querySelectorAll('.side button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');let box=document.getElementById('dashContent');
+if(tab==='overview'){box.innerHTML=`<h2>Dashboard Overview</h2><p class="muted">Manage your activities from one place.</p><div class="two"><div class="card"><h3>👤 User Services</h3><p class="muted">Access services: ${DATA.user_features.join(', ')}.</p><button onclick="dashTab('user')">Open Services</button></div><div class="card"><h3>⚙️ Admin Services</h3><p class="muted">Administration: ${DATA.admin_features.join(', ')}.</p><button onclick="dashTab('admin')">Open Admin</button></div></div>`}
+if(tab==='user'){box.innerHTML=`<h2>User Services</h2><p class="muted">Available options for registered users.</p><div class="grid">${DATA.user_features.map((f,i)=>`<div class="card"><h3>${f}</h3><p class="muted">Open ${f.toLowerCase()} section and manage your information.</p><button onclick="serviceAction('${f.replace(/'/g,"")}')">Open</button></div>`).join('')}</div><div id="serviceResult"></div>`}
+if(tab==='admin'){box.innerHTML=`<h2>Administrator Panel</h2><p class="muted">Sample administration dashboard. Real admin access must be protected by a server.</p><div class="grid">${DATA.admin_features.map(f=>`<div class="card"><h3>🛠️ ${f}</h3><p class="muted">Manage ${f.toLowerCase()} records.</p><button onclick="serviceAction('${f.replace(/'/g,"")}')">Manage</button></div>`).join('')}</div><div class="notice">Demo admin panel: connect a database and role-based authentication for actual management.</div><h3>Sample Report</h3><table class="table"><tr><th>Module</th><th>Status</th></tr><tr><td>Website</td><td>Active demo</td></tr><tr><td>Records</td><td>Sample data</td></tr></table>`}}
+function serviceAction(name){let result=document.getElementById('serviceResult');if(result){result.innerHTML=`<div class="notice"><b>${name}</b><br>This section is ready for backend integration. Demo action opened successfully.</div>`}else alert(name+' selected. Connect backend/database for real data.')}
+document.getElementById('featureChips').innerHTML=[...DATA.user_features,...DATA.admin_features].map(x=>`<span class="feature">${x}</span>`).join('');
+renderItems();updateWelcome();
+</script>
+</body></html>
